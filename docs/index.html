@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Sarthi: Std 10 — GSEB Gujarati Medium Smart Study App. Download the Android APK or open directly in Chrome browser." />
+  <meta name="theme-color" content="#4F46E5" />
+  <title>Sarthi: Std 10 — Web &amp; APK Download</title>
+  <style>
+    :root {
+      --bg: #F4F6FF;
+      --surface: #FFFFFF;
+      --surface-alt: #EEF2FF;
+      --text: #1E1B4B;
+      --muted: #475569;
+      --border: #E2E8F0;
+      --primary: #4F46E5;
+      --primary-hover: #4338CA;
+      --primary-text: #FFFFFF;
+      --accent: #0D9488;
+      --accent-bg: #CCFBF1;
+      --shadow: 0 14px 36px rgba(79, 70, 229, 0.12);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0B1020;
+        --surface: #131A2E;
+        --surface-alt: #1C2542;
+        --text: #EEF2FF;
+        --muted: #A5B4CF;
+        --border: #273252;
+        --primary: #6366F1;
+        --primary-hover: #818CF8;
+        --primary-text: #FFFFFF;
+        --accent: #2DD4BF;
+        --accent-bg: #0F2E2C;
+        --shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Gujarati", sans-serif;
+      background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.16), transparent 45%), var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 28px 18px 56px;
+    }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 36px 28px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-bg);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 5vw, 2.75rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto 26px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 52px;
+      padding: 12px 24px;
+      border-radius: 16px;
+      font-size: 1rem;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-text);
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--primary);
+    }
+
+    .note {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .notice {
+      display: none;
+      margin: 16px auto 0;
+      max-width: 620px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--primary);
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin: 34px 0 14px;
+      text-align: center;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+    }
+
+    .card h3 {
+      font-size: 1.02rem;
+      margin-bottom: 6px;
+    }
+
+    .card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .steps {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      margin-top: 18px;
+    }
+
+    .steps ol {
+      padding-left: 20px;
+      display: grid;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .steps strong {
+      color: var(--text);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 34px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <span class="badge">GSEB ધોરણ ૧ થી ૧૨ • ગુજરાતી માધ્યમ</span>
+      <h1>Sarthi: Std 10 🎯</h1>
+      <p class="subtitle">
+        અભ્યાસ સામગ્રી, AI 3D લેક્ચર સ્ટુડિયો, પ્રેક્ટિસ ટેસ્ટ, પેપર જનરેટર, AI ડાઉટ સોલ્વર અને વાલી રિપોર્ટ — હવે Android APK અથવા Chrome બ્રાઉઝરમાં વાપરો.
+      </p>
+
+      <div class="actions">
+        <a id="apkDownloadBtn" class="btn btn-primary" href="./sarthi-std10.apk" download>
+          ⬇️ Download Android APK
+        </a>
+        <a id="webAppBtn" class="btn btn-secondary" href="https://ais-pre-ftmqavqbuijgx47w3r5qpq-466251142275.asia-east1.run.app" target="_blank" rel="noopener noreferrer">
+          🌐 Open in Chrome (Web)
+        </a>
+      </div>
+
+      <p class="note">Free for students • No Play Store fee required • Works on Android &amp; Chrome</p>
+      <div id="apkNotice" class="notice">
+        APK file abhi upload nahi hui hai. GitHub Releases ya <code>docs/sarthi-std10.apk</code> me APK upload karein, ya upar <strong>Open in Chrome (Web)</strong> se direct app chalayein.
+      </div>
+    </section>
+
+    <h2 class="section-title">મુખ્ય સુવિધાઓ (Key Features)</h2>
+    <section class="grid">
+      <article class="card">
+        <h3>🎬 AI 3D Learning Studio</h3>
+        <p>Full chapter lectures with સર (Sir) and મેડમ (Madam), bookmarks, notes, speed control, and chapter summary sheets.</p>
+      </article>
+      <article class="card">
+        <h3>📚 Study Materials &amp; Search</h3>
+        <p>Subject chapters, interactive formula cheat-sheets, spaced-repetition flashcards, and offline saving.</p>
+      </article>
+      <article class="card">
+        <h3>📝 Practice Tests &amp; Papers</h3>
+        <p>MCQ tests tied to weak topics plus GSEB blueprint-ready school paper generator with PDF export.</p>
+      </article>
+      <article class="card">
+        <h3>☁️ Firebase Cloud Sync</h3>
+        <p>Sign in with Google to safely back up bookmarks, quiz results, and study schedules across devices.</p>
+      </article>
+      <article class="card">
+        <h3>🤖 AI Doubt Solver</h3>
+        <p>Step-by-step Gujarati explanations, photo question scanning, voice reading, and direct links to 3D lessons.</p>
+      </article>
+      <article class="card">
+        <h3>👨‍👩‍👧 Parent Reports</h3>
+        <p>Track streaks, weekly study goals, monthly progress PDFs, and one-tap WhatsApp summaries for parents.</p>
+      </article>
+    </section>
+
+    <h2 class="section-title">APK ઇન્સ્ટોલ કેવી રીતે કરવું? (How to Install)</h2>
+    <section class="steps">
+      <ol>
+        <li><strong>Download APK</strong> button par tap karke <code>sarthi-std10.apk</code> download karein.</li>
+        <li>Phone ke <strong>Downloads</strong> folder me jaakar APK file open karein.</li>
+        <li>Agar Chrome permission maange to <strong>"Install unknown apps" → Allow</strong> enable karein.</li>
+        <li><strong>Install</strong> par tap karein aur app open karke padhai shuru karein!</li>
+      </ol>
+    </section>
+
+    <footer>
+      Sarthi: Std 10 • Hosted free with GitHub Pages
+    </footer>
+  </main>
+
+  <script>
+    // Replace this URL with your GitHub Releases direct APK link after publishing a release,
+    // OR place your exported APK file at docs/sarthi-std10.apk.
+    const APK_DOWNLOAD_URL = "";
+    const WEB_APP_URL = "https://ais-pre-ftmqavqbuijgx47w3r5qpq-466251142275.asia-east1.run.app";
+
+    const apkBtn = document.getElementById("apkDownloadBtn");
+    const webBtn = document.getElementById("webAppBtn");
+    const apkNotice = document.getElementById("apkNotice");
+
+    webBtn.href = WEB_APP_URL;
+
+    if (APK_DOWNLOAD_URL) {
+      apkBtn.href = APK_DOWNLOAD_URL;
+    } else {
+      apkBtn.addEventListener("click", async (event) => {
+        try {
+          const res = await fetch(apkBtn.getAttribute("href"), { method: "HEAD" });
+          if (!res.ok) {
+            event.preventDefault();
+            apkNotice.style.display = "block";
+          }
+        } catch {
+          event.preventDefault();
+          apkNotice.style.display = "block";
+        }
+      });
+    }
+  </script>
+</body>
+</html>

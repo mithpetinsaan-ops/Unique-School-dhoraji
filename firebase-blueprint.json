@@ -1,0 +1,105 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Sarthi Smart Study Firestore Schema",
+  "description": "Optimized cloud backup and sync schema for per-user student profiles, bookmarks, quiz results, study schedules, 3D lecture progress/notes, and AI doubt chat history.",
+  "entities": {
+    "UserProfile": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "standard": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "medium": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "avatarSeed": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160, "format": "email" },
+        "bookmarksCount": { "type": "integer", "minimum": 0, "maximum": 100000 },
+        "quizResultsCount": { "type": "integer", "minimum": 0, "maximum": 100000 },
+        "schedulesCount": { "type": "integer", "minimum": 0, "maximum": 100000 },
+        "lectureNotesCount": { "type": "integer", "minimum": 0, "maximum": 100000 },
+        "doubtMessagesCount": { "type": "integer", "minimum": 0, "maximum": 100000 },
+        "lastSyncedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "standard", "medium", "avatarSeed", "createdAt", "updatedAt"],
+      "additionalProperties": false
+    },
+    "CloudBookmark": {
+      "type": "object",
+      "properties": {
+        "subject": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "chapterName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "topicName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "timestampMs": { "type": "integer", "minimum": 0, "maximum": 4102444800000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subject", "chapterName", "topicName", "timestampMs", "createdAt", "updatedAt"],
+      "additionalProperties": false
+    },
+    "CloudQuizResult": {
+      "type": "object",
+      "properties": {
+        "subject": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "quizTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "score": { "type": "integer", "minimum": 0, "maximum": 500 },
+        "totalQuestions": { "type": "integer", "minimum": 1, "maximum": 500 },
+        "timestampMs": { "type": "integer", "minimum": 0, "maximum": 4102444800000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subject", "quizTitle", "score", "totalQuestions", "timestampMs", "createdAt", "updatedAt"],
+      "additionalProperties": false
+    },
+    "CloudScheduleItem": {
+      "type": "object",
+      "properties": {
+        "subject": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "timeSlot": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "taskDescription": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "completed": { "type": "boolean" },
+        "dayOfWeek": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subject", "timeSlot", "taskDescription", "completed", "dayOfWeek", "createdAt", "updatedAt"],
+      "additionalProperties": false
+    },
+    "CloudLectureProgress": {
+      "type": "object",
+      "properties": {
+        "subjectId": { "type": "string", "maxLength": 80 },
+        "chapterId": { "type": "string", "maxLength": 120 },
+        "chapterTitle": { "type": "string", "maxLength": 200 },
+        "courseModeId": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "episodeIndex": { "type": "integer", "minimum": 0, "maximum": 200 },
+        "positionSec": { "type": "integer", "minimum": 0, "maximum": 86400 },
+        "noteText": { "type": "string", "maxLength": 1000 },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subjectId", "chapterId", "chapterTitle", "courseModeId", "episodeIndex", "positionSec", "noteText", "completed", "createdAt", "updatedAt"],
+      "additionalProperties": false
+    },
+    "CloudDoubtMessage": {
+      "type": "object",
+      "properties": {
+        "sender": { "type": "string", "enum": ["User", "AI"] },
+        "message": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "timestampMs": { "type": "integer", "minimum": 0, "maximum": 4102444800000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sender", "message", "timestampMs", "createdAt", "updatedAt"],
+      "additionalProperties": false
+    }
+  },
+  "collections": [
+    { "path": "/users/{userId}", "entity": "UserProfile", "access": "owner" },
+    { "path": "/users/{userId}/bookmarks/{bookmarkId}", "entity": "CloudBookmark", "access": "owner" },
+    { "path": "/users/{userId}/quizResults/{resultId}", "entity": "CloudQuizResult", "access": "owner" },
+    { "path": "/users/{userId}/schedules/{scheduleId}", "entity": "CloudScheduleItem", "access": "owner" },
+    { "path": "/users/{userId}/lectureProgress/{progressId}", "entity": "CloudLectureProgress", "access": "owner" },
+    { "path": "/users/{userId}/doubtMessages/{messageId}", "entity": "CloudDoubtMessage", "access": "owner" }
+  ]
+}

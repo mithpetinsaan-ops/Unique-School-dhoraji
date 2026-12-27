@@ -1,0 +1,6 @@
+{
+  "name": "Sarthi Std 10",
+  "description": "Std 10 Gujarati Medium Study Companion with Study Materials, Practice Tests, Schedules, Gemini AI Doubt Solver, and Parental Real-Time Monitoring with Monthly Progress PDF Reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

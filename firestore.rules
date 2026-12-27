@@ -1,0 +1,265 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- Reusable Auth & Validation Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[A-Za-z0-9_\\-]+$');
+    }
+
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isBoundedString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isOptionalEmail(data, field) {
+      return !(field in data) || (
+        data[field] is string
+        && data[field].size() >= 3
+        && data[field].size() <= 160
+        && data[field].matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+      );
+    }
+
+    function isOptionalCounter(data, field) {
+      return !(field in data) || (data[field] is int && data[field] >= 0 && data[field] <= 100000);
+    }
+
+    function isValidTimestamp(val) {
+      return val is timestamp && val <= request.time;
+    }
+
+    function isOptionalTimestamp(data, field) {
+      return !(field in data) || isValidTimestamp(data[field]);
+    }
+
+    function isValidEpochMs(val) {
+      return val is int && val >= 0 && val <= 4102444800000;
+    }
+
+    function isBoundedQuery(maxLimit) {
+      return request.query.limit != null && request.query.limit >= 1 && request.query.limit <= maxLimit;
+    }
+
+    function unchangedCreatedAt() {
+      return request.resource.data.createdAt == resource.data.createdAt;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasOnly([
+          'name', 'standard', 'medium', 'avatarSeed', 'email',
+          'bookmarksCount', 'quizResultsCount', 'schedulesCount',
+          'lectureNotesCount', 'doubtMessagesCount',
+          'lastSyncedAt', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasAll(['name', 'standard', 'medium', 'avatarSeed', 'createdAt', 'updatedAt'])
+        && isNonEmptyString(data.name, 100)
+        && isNonEmptyString(data.standard, 40)
+        && isNonEmptyString(data.medium, 40)
+        && data.avatarSeed is int && data.avatarSeed >= 1 && data.avatarSeed <= 10
+        && isOptionalEmail(data, 'email')
+        && isOptionalCounter(data, 'bookmarksCount')
+        && isOptionalCounter(data, 'quizResultsCount')
+        && isOptionalCounter(data, 'schedulesCount')
+        && isOptionalCounter(data, 'lectureNotesCount')
+        && isOptionalCounter(data, 'doubtMessagesCount')
+        && isOptionalTimestamp(data, 'lastSyncedAt')
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBookmark(data) {
+      return data.keys().hasOnly(['subject', 'chapterName', 'topicName', 'timestampMs', 'createdAt', 'updatedAt'])
+        && data.keys().hasAll(['subject', 'chapterName', 'topicName', 'timestampMs', 'createdAt', 'updatedAt'])
+        && isNonEmptyString(data.subject, 100)
+        && isNonEmptyString(data.chapterName, 160)
+        && isNonEmptyString(data.topicName, 200)
+        && isValidEpochMs(data.timestampMs)
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidQuizResult(data) {
+      return data.keys().hasOnly(['subject', 'quizTitle', 'score', 'totalQuestions', 'timestampMs', 'createdAt', 'updatedAt'])
+        && data.keys().hasAll(['subject', 'quizTitle', 'score', 'totalQuestions', 'timestampMs', 'createdAt', 'updatedAt'])
+        && isNonEmptyString(data.subject, 100)
+        && isNonEmptyString(data.quizTitle, 160)
+        && data.totalQuestions is int && data.totalQuestions >= 1 && data.totalQuestions <= 500
+        && data.score is int && data.score >= 0 && data.score <= data.totalQuestions
+        && isValidEpochMs(data.timestampMs)
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidScheduleItem(data) {
+      return data.keys().hasOnly(['subject', 'timeSlot', 'taskDescription', 'completed', 'dayOfWeek', 'createdAt', 'updatedAt'])
+        && data.keys().hasAll(['subject', 'timeSlot', 'taskDescription', 'completed', 'dayOfWeek', 'createdAt', 'updatedAt'])
+        && isNonEmptyString(data.subject, 100)
+        && isNonEmptyString(data.timeSlot, 80)
+        && isNonEmptyString(data.taskDescription, 300)
+        && data.completed is bool
+        && isNonEmptyString(data.dayOfWeek, 30)
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidLectureProgress(data) {
+      return data.keys().hasOnly([
+          'subjectId', 'chapterId', 'chapterTitle', 'courseModeId',
+          'episodeIndex', 'positionSec', 'noteText', 'completed',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasAll([
+          'subjectId', 'chapterId', 'chapterTitle', 'courseModeId',
+          'episodeIndex', 'positionSec', 'noteText', 'completed',
+          'createdAt', 'updatedAt'
+        ])
+        && isBoundedString(data.subjectId, 80)
+        && isBoundedString(data.chapterId, 120)
+        && isBoundedString(data.chapterTitle, 200)
+        && isNonEmptyString(data.courseModeId, 60)
+        && data.episodeIndex is int && data.episodeIndex >= 0 && data.episodeIndex <= 200
+        && data.positionSec is int && data.positionSec >= 0 && data.positionSec <= 86400
+        && isBoundedString(data.noteText, 1000)
+        && data.completed is bool
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDoubtMessage(data) {
+      return data.keys().hasOnly(['sender', 'message', 'timestampMs', 'createdAt', 'updatedAt'])
+        && data.keys().hasAll(['sender', 'message', 'timestampMs', 'createdAt', 'updatedAt'])
+        && (data.sender == 'User' || data.sender == 'AI')
+        && isNonEmptyString(data.message, 4000)
+        && isValidEpochMs(data.timestampMs)
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    // --- User Profile & Private Subcollections ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(request.resource.data);
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && unchangedCreatedAt()
+        && isValidUserProfile(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly([
+            'name', 'standard', 'medium', 'avatarSeed', 'email',
+            'bookmarksCount', 'quizResultsCount', 'schedulesCount',
+            'lectureNotesCount', 'doubtMessagesCount',
+            'lastSyncedAt', 'updatedAt'
+          ]);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /bookmarks/{bookmarkId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(bookmarkId);
+        allow list: if isOwner(userId) && isValidId(userId) && isBoundedQuery(200);
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(bookmarkId)
+          && isValidBookmark(request.resource.data);
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(bookmarkId)
+          && unchangedCreatedAt()
+          && isValidBookmark(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['subject', 'chapterName', 'topicName', 'timestampMs', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(bookmarkId);
+      }
+
+      match /quizResults/{resultId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(resultId);
+        allow list: if isOwner(userId) && isValidId(userId) && isBoundedQuery(200);
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(resultId)
+          && isValidQuizResult(request.resource.data);
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(resultId)
+          && unchangedCreatedAt()
+          && isValidQuizResult(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['subject', 'quizTitle', 'score', 'totalQuestions', 'timestampMs', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(resultId);
+      }
+
+      match /schedules/{scheduleId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(scheduleId);
+        allow list: if isOwner(userId) && isValidId(userId) && isBoundedQuery(200);
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(scheduleId)
+          && isValidScheduleItem(request.resource.data);
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(scheduleId)
+          && unchangedCreatedAt()
+          && isValidScheduleItem(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['subject', 'timeSlot', 'taskDescription', 'completed', 'dayOfWeek', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(scheduleId);
+      }
+
+      match /lectureProgress/{progressId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(progressId);
+        allow list: if isOwner(userId) && isValidId(userId) && isBoundedQuery(200);
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(progressId)
+          && isValidLectureProgress(request.resource.data);
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(progressId)
+          && unchangedCreatedAt()
+          && isValidLectureProgress(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly([
+              'subjectId', 'chapterId', 'chapterTitle', 'courseModeId',
+              'episodeIndex', 'positionSec', 'noteText', 'completed', 'updatedAt'
+            ]);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(progressId);
+      }
+
+      match /doubtMessages/{messageId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(messageId);
+        allow list: if isOwner(userId) && isValidId(userId) && isBoundedQuery(200);
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(messageId)
+          && isValidDoubtMessage(request.resource.data);
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(messageId)
+          && unchangedCreatedAt()
+          && isValidDoubtMessage(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['sender', 'message', 'timestampMs', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(messageId);
+      }
+    }
+
+    // --- Default Deny Catch-All ---
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
